@@ -1,0 +1,803 @@
+{
+  "name": "n8n-ceidg-scraper",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Aniekta ",
+        "formDescription": "Wpisz dane do ankiety \nNależy pamiętać:\n-województwo oraz gmina z małych liter \n-polskie znaki dozwolone\n-łączniki dozwolone (np. kujawsko-pomorskie)\n-w przypadku oddzielenia spacją należy używać + (np. Reńska wieś -> reńska+wieś)",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Wojewódzctwo "
+            },
+            {
+              "fieldLabel": "gmina "
+            },
+            {
+              "fieldLabel": "Kod pkd (bez kropek np. 0111Z)"
+            },
+            {
+              "fieldLabel": "nazwa nowego arkusza",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        -704,
+        -304
+      ],
+      "id": "7c8ec32c-2319-458f-b4a8-ce82f1a0d00e",
+      "name": "On form submission",
+      "webhookId": "7a863725-88ce-493e-89d0-a007d8e65558"
+    },
+    {
+      "parameters": {
+        "url": "=https://dane.biznes.gov.pl/api/ceidg/v3/firmy\n",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "gmina",
+              "value": "={{ $('On form submission').item.json['gmina '] }}"
+            },
+            {
+              "name": "wojewodztwo",
+              "value": "={{ $('On form submission').item.json['Wojewódzctwo '] }}"
+            },
+            {
+              "name": "pkd",
+              "value": "={{ $('On form submission').item.json['Kod pkd (bez kropek np. 0111Z)'] }}"
+            },
+            {
+              "name": "page",
+              "value": "={{ $(\"Edit Fields3\").isExecuted ? ($(\"Edit Fields3\").item.json.currentPage || 0) : 0 }}"
+            },
+            {
+              "name": "limit ",
+              "value": "50"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        288,
+        -448
+      ],
+      "id": "38ed711a-21cf-47a5-9596-b5399a8e3990",
+      "name": "HTTP Request",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "PKUJYwXGcFb2Z5PJ",
+          "name": "Bearer Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataToSave": {
+          "values": [
+            {
+              "key": "wojewodztwo",
+              "value": "={{ $('On form submission').item.json['Wojewódzctwo '] }}"
+            },
+            {
+              "key": "pkd",
+              "value": "={{ $('On form submission').item.json['Kod pkd (bez kropek np. 0111Z)'] }}"
+            },
+            {
+              "key": "gmina",
+              "value": "={{ $('On form submission').item.json['gmina '] }}"
+            },
+            {
+              "key": "nazwapliku",
+              "value": "="
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executionData",
+      "typeVersion": 1.1,
+      "position": [
+        80,
+        -480
+      ],
+      "id": "0f71263f-9d7f-4e8d-8d67-40ea3c13e507",
+      "name": "Execution Data"
+    },
+    {
+      "parameters": {
+        "content": "Trzeba zarejestrwoać się w ceidg api https://dane.biznes.gov.pl/pl/portal/034872 \nhttps://pliki.biznes.gov.pl/akademia/Hurtownia_danych/HD%20CEIDG%20-%20API%20v3%20HD%20-%20Dokumentacja%20dla%20integrator%C3%B3w%20v1.0.pdf tutaj wszsytko napisane 9-11 strona",
+        "height": 240
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        32,
+        -976
+      ],
+      "typeVersion": 1,
+      "id": "dce9382e-6f02-4af2-b3eb-05d88a5d354a",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "dodać jeszce krs api, gus api\nzapytać co jeszcze w ankiecie i co ma wypluć w arkuszu\nkonto google sheets "
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        288,
+        -1024
+      ],
+      "typeVersion": 1,
+      "id": "dfa86a00-d5c1-4774-a191-a8404fed1df5",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6c050cbe-a3df-4aee-9ddc-287c9a676ea7",
+              "name": "miasto",
+              "value": "={{ $json.firma[0].adresDzialalnosci.miasto }}",
+              "type": "string"
+            },
+            {
+              "id": "33138dd7-2cfc-4429-beee-956eb7798524",
+              "name": "nazwa",
+              "value": "={{ $json.firma[0].nazwa }}",
+              "type": "string"
+            },
+            {
+              "id": "f4a8ca9e-a4ae-4469-8557-c7e14c189bdd",
+              "name": "pkd",
+              "value": "={{ $('On form submission').item.json['Kod pkd (bez kropek np. 0111Z)'] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1456,
+        -800
+      ],
+      "id": "70f6e8b2-91e6-42ce-a9c5-89c211d0d328",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "documentId": {
+          "__rl": true,
+          "value": "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+          "mode": "list",
+          "cachedResultName": "krs v2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX/edit?usp=drivesdk"
+        },
+        "title": "={{ $json['nazwa nowego arkusza'] }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -592,
+        -576
+      ],
+      "id": "e4c7fd26-175f-4951-b93b-d4c31164b1db",
+      "name": "Create sheet1",
+      "alwaysOutputData": false,
+      "executeOnce": false,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CREDENTIALS_ID_1",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+          "mode": "list",
+          "cachedResultName": "krs v2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "={{ $('Create sheet1').item.json.title }}",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "miasto",
+              "displayName": "miasto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "nazwa",
+              "displayName": "nazwa",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "pkd",
+              "displayName": "pkd",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1808,
+        -576
+      ],
+      "id": "3b9d189e-7fdc-4694-be79-7eab619775d2",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CREDENTIALS_ID_1",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -336,
+        -432
+      ],
+      "id": "f2acd2b0-a0f3-4e49-948c-668ed5ac9834",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "dd46f3ed-9cf7-4378-90eb-2806ddb5996b",
+              "leftValue": "={{ $json.firmy.length }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        832,
+        -320
+      ],
+      "id": "f1162f6f-524c-45cf-8acb-b372b4c242be",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "amount": 4
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1248,
+        -240
+      ],
+      "id": "c470695c-a2d5-4d7d-8f05-7ef2f8c4341b",
+      "name": "Wait",
+      "webhookId": "a3016f9c-7195-449a-aac2-4912d20d5323"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6c08c871-5b80-4fa9-a4b9-c44c7489818f",
+              "name": "currentPage",
+              "value": "={{ $runIndex + 1 }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        704,
+        96
+      ],
+      "id": "b1a38112-5db2-45b6-8131-523ae190aa80",
+      "name": "Edit Fields3",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "=firmy",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        448,
+        -608
+      ],
+      "id": "aaf82968-757a-4583-9b52-f5dc4b601cad",
+      "name": "Split Out1"
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "Województwo"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        -128,
+        -432
+      ],
+      "id": "ad669bfa-eba1-4bac-a858-52c341587011",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.link }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        944,
+        -640
+      ],
+      "id": "5bc91794-4880-43bc-be64-7e8d4b0ab89d",
+      "name": "HTTP Request1",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "PKUJYwXGcFb2Z5PJ",
+          "name": "Bearer Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "fa1b60ea-e171-43d8-84f1-2806bb67caba",
+              "leftValue": "={{ $json.firma[0].pkdGlowny.kod }}",
+              "rightValue": "={{ $('On form submission').item.json['Kod pkd (bez kropek np. 0111Z)'] }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "c8c67acd-9e4c-4fc1-be18-5c0861ca111e",
+              "leftValue": "={{ $json.firma[0].status }}",
+              "rightValue": "AKTYWNY",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1152,
+        -736
+      ],
+      "id": "cd1c10a4-c2bc-42e0-9870-99b6efe0554e",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "amount": 4
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        -640
+      ],
+      "id": "7076b36e-8846-4990-a154-0bde3d3a6386",
+      "name": "Wait1",
+      "webhookId": "f1af48bd-af3f-4750-8001-7043d733b7ee"
+    },
+    {
+      "parameters": {
+        "operation": "xlsx",
+        "options": {
+          "fileName": "={{ $('Create sheet1').item.json.title }}"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        2096,
+        -912
+      ],
+      "id": "209384e5-ce67-4836-9520-5abbf2a8a997",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "sendTo": "REDACTED@EMAIL.COM",
+        "subject": "plik excel",
+        "message": "raport przedsiębiorców",
+        "options": {
+          "attachmentsUi": {
+            "attachmentsBinary": [
+              {}
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2672,
+        -848
+      ],
+      "id": "5036185e-91bf-46c8-a050-ab914348d8d1",
+      "name": "Send a message",
+      "webhookId": "8853135f-376d-4ee9-b6a7-ea7fc8d40d26",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "CREDENTIALS_ID_2",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {}
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        2336,
+        -544
+      ],
+      "id": "2020a3b0-5265-44f5-b71a-f28277b56513",
+      "name": "Aggregate1"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+          "mode": "list",
+          "cachedResultName": "krs v2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Create sheet1').item.json.title }}"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2256,
+        -432
+      ],
+      "id": "17353d62-53ab-4b3e-b61f-fdc51e569024",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CREDENTIALS_ID_1",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "google sheets i link do ankiety: https://n8n.srv1308404.hstgr.cloud/form/7a863725-88ce-493e-89d0-a007d8e65558"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        848,
+        -1008
+      ],
+      "typeVersion": 1,
+      "id": "1f9bfef7-3fb2-4c88-bc66-d7015c293abc",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": " Uwaga!\n\nW związku z pracami serwisowymi 27 lutego 2026 r. od godz. 15:00 do 2 marca 2026 r. do godz. 10:00 dostęp do Konta Przedsiębiorcy będzie ograniczony, a korzystanie z usług CEIDG i e-Doręczeń niemożliwe. Przepraszamy za utrudnienia. ",
+        "height": 208,
+        "width": 256
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        576,
+        -960
+      ],
+      "typeVersion": 1,
+      "id": "cfe67c90-b5d1-4357-a061-317efb35d634",
+      "name": "Sticky Note3"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Create sheet1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Split Out1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execution Data": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create sheet1": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        []
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields3": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out1": {
+      "main": [
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Execution Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "32538890-3bfe-4323-9576-f0ccddaaad86",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d0d2db062eb1953b0a90bfb9c41e308fb61a22be262182892f142929f3328908"
+  },
+  "id": "fiug5AIrCRd_gAacHDllr",
+  "tags": []
+}
